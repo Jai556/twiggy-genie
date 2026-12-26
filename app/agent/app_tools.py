@@ -85,7 +85,7 @@ APP_HELP_KB: tuple[dict[str, Any], ...] = (
             "You can only order from restaurants within 15 km of your selected delivery address. "
             "If you are in Hyderabad and try to order from a Bengaluru restaurant, it will be blocked automatically until you choose a nearby restaurant or update your delivery address. "
             "Delivery ETA combines kitchen preparation time (for the slowest dish in your cart) with travel time based on distance. "
-            "Delivery fees range from ₹29 to ₹59 depending on distance."
+            "Delivery fees are ₹29 up to 3 km, plus ₹5 for each extra km (up to ₹89 at 15 km)."
         ),
     },
     {

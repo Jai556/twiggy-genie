@@ -1,19 +1,19 @@
 {
-  "note": "Compact summary of evals/results.json (local app run using hosted LLM)",
-  "summary": {
-    "total_intents": 30,
-    "passed": 30,
-    "failed": 0,
-    "task_success_pct": 100.0,
-    "constraint_violations": 0,
-    "avg_tool_calls": 4.83,
-    "avg_latency_ms": 12889.8,
-    "p95_latency_ms": 24074.0,
-    "total_cost_usd": 0.016508,
-    "avg_cost_usd": 0.00055,
-    "base_url": "http://127.0.0.1:8770"
-  },
-  "failed_ids": [],
-  "max_tool_calls": 12,
-  "max_latency_ms": 33272
+  "total_intents": 30,
+  "passed": 29,
+  "failed": 1,
+  "task_success_pct": 96.7,
+  "constraint_violations": 0,
+  "avg_tool_calls": 5.77,
+  "avg_latency_ms": 11178.0,
+  "p95_latency_ms": 22010.0,
+  "total_cost_usd": 0.026285,
+  "avg_cost_usd": 0.000876,
+  "base_url": "https://twiggy-genie-zx88.onrender.com",
+  "failed_intents": [
+    {
+      "id": 13,
+      "reason": "OVER_BUDGET: total ₹169.0 > max_total ₹150.0 (cheapest veg tree_nut-free dessert in Bengaluru is ₹100 + ₹69 delivery = ₹169; fixed locally in app/agent/prompts.py to leave cart empty, pending push/redeploy)"
+    }
+  ]
 }
