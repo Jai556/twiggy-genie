@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Twiggy Genie — Food Ordering Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script>
+    try {
+      if (localStorage.getItem("twiggy_theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      const savedAccent = localStorage.getItem("twiggy_accent");
+      if (savedAccent === "emerald" || savedAccent === "indigo") document.documentElement.setAttribute("data-accent", savedAccent);
+    } catch (_) {}
+  </script>
+</head>
+<body>
+  <!-- Auth Split Screen -->
+  <div id="auth-view" class="auth-shell">
+    <div class="auth-split">
+      <section class="auth-hero">
+        <div class="auth-brand">
+          <div class="brand-mark">T</div>
+          <span>Twiggy Genie</span>
+        </div>
+
+        <div class="hero-copy">
+          <h1>Order food in plain chat or <em>natural voice</em>.</h1>
+          <p>Your diet, allergens, delivery range, and order confirmations are checked automatically on every order—whether you chat, use voice, or browse menus directly.</p>
+        </div>
+
+        <div class="hero-features">
+          <div class="hero-feat">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            <strong>Safety Protection</strong>
+            <span>Allergens, diet, 15 km range &amp; ₹2,000 check run automatically.</span>
+          </div>
+          <div class="hero-feat">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+            <strong>Live Voice &amp; Hinglish</strong>
+            <span>Natural two-way voice chat without robotic symbol reading.</span>
+          </div>
+          <div class="hero-feat">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <strong>Group Split Orders</strong>
+            <span>Share a link with per-person budgets, item caps &amp; split delivery.</span>
+          </div>
+          <div class="hero-feat">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83"/></svg>
+            <strong>Fast Checkout &amp; Receipts</strong>
+            <span>Card, UPI, Net Banking &amp; COD with live timer and payment history.</span>
+          </div>
+        </div>
+
+        <div class="hero-foot">
+          <span class="hero-badge">Safe AI Ordering</span>
+          <span>Simulated live tracking &amp; sandbox payments</span>
+        </div>
+      </section>
+
+      <section class="auth-card">
+        <div class="auth-card-head">
+          <h2>Welcome back</h2>
+          <p>Sign in or create a profile with your diet, allergies, and city.</p>
+        </div>
+
+        <div class="tab-row">
+          <button id="tab-login" class="tab active" type="button">Log in</button>
+          <button id="tab-register" class="tab" type="button">Sign up</button>
+        </div>
+
+        <div id="auth-error" class="alert alert-error hidden"></div>
+
+        <form id="login-form" class="auth-form">
+          <label>Email <input type="email" id="login-email" required placeholder="you@example.com" autocomplete="email" /></label>
+          <label>Password <input type="password" id="login-password" required placeholder="Min 8 characters" autocomplete="current-password" /></label>
+          <button type="submit" class="btn btn-primary btn-full">Log in to Twiggy Genie</button>
+        </form>
+
+        <form id="register-form" class="auth-form hidden">
+          <div class="grid-2">
+            <label>Email <input type="email" id="reg-email" required placeholder="you@example.com" autocomplete="email" /></label>
+            <label>Password <input type="password" id="reg-password" required minlength="8" placeholder="Min 8 chars" autocomplete="new-password" /></label>
+          </div>
+
+          <div class="grid-2">
+            <label>City
+              <select id="reg-city">
+                <option>Bengaluru</option>
+                <option>Mumbai</option>
+                <option>Delhi</option>
+                <option>Hyderabad</option>
+                <option>Chennai</option>
+                <option>Pune</option>
+              </select>
+            </label>
+            <label>Diet
+              <select id="reg-diet">
+                <option value="veg">Veg</option>
+                <option value="jain">Jain</option>
+                <option value="eggetarian">Eggetarian</option>
+                <option value="nonveg">Non-veg</option>
+              </select>
+            </label>
+          </div>
+
+          <label>Default budget (₹, optional) <input type="number" id="reg-budget" min="50" step="10" placeholder="500" /></label>
+          <label>Phone number (optional, for delivery partner) <input type="tel" id="reg-phone" maxlength="20" placeholder="+91 9876543210" autocomplete="tel" /></label>
+
+          <fieldset class="allergen-fieldset">
+            <legend>Allergens (always blocked for your safety)</legend>
+            <div class="checkbox-grid" id="reg-allergens">
+              <label><input type="checkbox" value="peanut" /> Peanut</label>
+              <label><input type="checkbox" value="dairy" /> Dairy</label>
+              <label><input type="checkbox" value="gluten" /> Gluten</label>
+              <label><input type="checkbox" value="egg" /> Egg</label>
+              <label><input type="checkbox" value="shellfish" /> Shellfish</label>
+              <label><input type="checkbox" value="soy" /> Soy</label>
+              <label><input type="checkbox" value="tree_nut" /> Tree nut</label>
+            </div>
+          </fieldset>
+
+          <details class="form-section">
+            <summary>Delivery address &amp; auto-detect GPS</summary>
+            <button id="btn-reg-detect" class="btn btn-outline btn-full btn-sm" type="button">
+              <svg class="icon-svg sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+              Auto-detect my location
+            </button>
+            <div id="reg-loc-status" class="alert hidden"></div>
+            <div class="grid-2">
+              <label>Label
+                <select id="reg-label">
+                  <option value="Home">Home</option>
+                  <option value="Work">Work</option>
+                  <option value="Other">Other</option>
+                </select>
+              </label>
+              <label>Pincode <input type="text" id="reg-pincode" maxlength="10" placeholder="560038" /></label>
+            </div>
+            <div class="grid-2">
+              <label>House / Flat <input type="text" id="reg-house" placeholder="Flat 402, Lotus Apt" /></label>
+              <label>Street / Road <input type="text" id="reg-street" placeholder="100 Feet Road" /></label>
+            </div>
+            <div class="grid-2">
+              <label>Area / Locality <input type="text" id="reg-area" placeholder="Indiranagar" /></label>
+              <label>Landmark <input type="text" id="reg-landmark" placeholder="Near Metro" /></label>
+            </div>
+            <div class="grid-2">
+              <label>Latitude <input type="number" step="any" id="reg-lat" placeholder="12.9716" /></label>
+              <label>Longitude <input type="number" step="any" id="reg-lng" placeholder="77.5946" /></label>
+            </div>
+          </details>
+
+          <button type="submit" class="btn btn-primary btn-full">Create account</button>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <div id="app-view" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-mark small">T</div>
+        <span class="brand-title">Twiggy Genie</span>
+        <span class="brand-sub">Delivery</span>
+        <div id="profile-chips" class="chip-row"></div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btn-open-menu" class="btn btn-nav" type="button">
+          <svg class="icon-svg sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+          Browse Menu
+        </button>
+        <button id="btn-open-group" class="btn btn-nav" type="button">
+          <svg class="icon-svg sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Group Order
+        </button>
+        <button id="btn-new-chat" class="btn btn-nav" type="button">
+          <svg class="icon-svg sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          New chat
+        </button>
+
+        <!-- Account / Avatar Dropdown -->
+        <div class="account-menu">
+          <button id="btn-account-menu" class="avatar-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Account menu">
+            <span id="nav-avatar" class="avatar-circle">U</span>
+            <span class="avatar-label">Account</span>
+            <svg class="icon-svg sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+
+          <div id="account-dropdown" class="account-dropdown hidden" role="menu">
+            <div class="account-head">
+              <span id="menu-avatar" class="avatar-circle">U</span>
+              <div class="account-head-meta">
+                <div id="menu-user-email" class="account-email">user@example.com</div>
+                <div id="menu-user-sub" class="account-sub">Bengaluru · veg</div>
+              </div>
+            </div>
+
+            <button class="menu-item" id="menu-profile-overview" type="button" role="menuitem">
+              <span class="menu-item-left">
+                <svg class="icon-svg sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                Profile &amp; Stats
+              </span>
+            </button>
+            <button class="menu-item" id="menu-orders-chats" type="button" role="menuitem">
+              <span class="menu-item-left">
+                <svg class="icon-svg sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+                Orders &amp; Chat History
+              </span>
+            </button>
+            <button class="menu-item" id="menu-transactions" type="button" role="menuitem">
+              <span class="menu-item-left">
+                <svg class="icon-svg sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                Transactions &amp; Receipts
+              </span>
+            </button>
+            <button class="menu-item" id="menu-prefs" type="button" role="menuitem">
+              <span class="menu-item-left">
+                <svg class="icon-svg sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                Likes, Dislikes &amp; Memory
+              </span>
+            </button>
+            <button class="menu-item" id="menu-saved-groups" type="button" role="menuitem">
+              <span class="menu-item-left">
+                <svg class="icon-svg sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                Saved Groups
+              </span>
+            </button>
+            <button class="menu-item" id="menu-address-mcp" type="button" role="menuitem">
+              <span class="menu-item-left">
+                <svg class="icon-svg sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                Address &amp; Diet
+              </span>
+            </button>
+
+            <div class="menu-divider"></div>
+
+            <button class="menu-item" id="menu-theme-toggle" type="button" role="menuitem">
+              <span class="menu-item-left">
+                <svg class="icon-svg sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                Appearance
+              </span>
+              <span id="menu-theme-label" class="menu-pill">Light</span>
+            </button>
+            <button class="menu-item" id="menu-sound-toggle" type="button" role="menuitem">
+              <span class="menu-item-left">
+                <svg class="icon-svg sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                Order Alerts Sound
+              </span>
+              <span id="menu-sound-label" class="menu-pill">On</span>
+            </button>
+            <button class="menu-item" id="menu-devtrace-toggle" type="button" role="menuitem">
+              <span class="menu-item-left">
+                <svg class="icon-svg sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                Technical Tool Trace
+              </span>
+              <span id="menu-devtrace-label" class="menu-pill">Off</span>
+            </button>
+
+            <div class="menu-divider"></div>
+
+            <button class="menu-item" id="menu-account-sec" type="button" role="menuitem">
+              <span class="menu-item-left">
+                <svg class="icon-svg sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                Security &amp; Account
+              </span>
+            </button>
+            <button class="menu-item danger" id="btn-logout" type="button" role="menuitem">
+              <span class="menu-item-left">
+                <svg class="icon-svg sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+                Sign out
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Chat Column -->
+      <section class="panel chat-panel">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <span class="status-dot-sm" title="Assistant and safety checks active"></span>
+            <h2>Genie Assistant</h2>
+          </div>
+          <div class="header-tools">
+            <select id="voice-lang" class="mini-select" title="Voice recognition and reply language">
+              <option value="en-IN">English (IN)</option>
+              <option value="hi-IN">Hinglish (HI)</option>
+            </select>
+            <button id="btn-live-voice" class="pill-btn live-voice-btn" type="button" title="Continuous two-way voice conversation">Live Voice</button>
+            <button id="btn-tts-toggle" class="pill-btn" type="button" title="Read Genie replies aloud using a natural voice">Voice Off</button>
+          </div>
+        </div>
+
+        <div id="chat-messages" class="chat-messages">
+          <div id="reorder-banner" class="reorder-banner hidden"></div>
+          <div class="welcome-card">
+            <div class="welcome-eyebrow">Smart Ordering · Safety Checks On</div>
+            <h3>What are you craving today?</h3>
+            <p>Type or speak in English or Hinglish. I automatically check your diet, allergens, and 15 km delivery range, answer questions about how Twiggy Genie works, show a preview, and wait for your <strong>yes</strong> before placing any order.</p>
+            <div class="starter-grid">
+              <button class="starter-pill" data-prompt="Order something spicy under 300 that arrives in 35 minutes" type="button">
+                <strong>Spicy under ₹300</strong>
+                <span>Fast delivery within budget</span>
+              </button>
+              <button class="starter-pill" data-prompt="mujhe 300 ke andar spicy veg chahiye, peanut nahi" type="button">
+                <strong>Hinglish ordering</strong>
+                <span>"300 ke andar spicy veg, peanut nahi"</span>
+              </button>
+              <button class="starter-pill" data-prompt="Get me a light lunch that matches my diet" type="button">
+                <strong>Diet-safe light lunch</strong>
+                <span>Filtered against your profile</span>
+              </button>
+              <button class="starter-pill" data-prompt="What can Twiggy Genie do and how do I pay?" type="button">
+                <strong>How Twiggy Genie works</strong>
+                <span>Features, checkout, payments &amp; tips</span>
+              </button>
+            </div>
+            <div class="browse-strip">
+              <div class="row-between">
+                <strong class="small">Explore full menu (photos &amp; servings)</strong>
+                <button id="btn-welcome-browse" class="link-btn" type="button">View all restaurants</button>
+              </div>
+              <div id="welcome-rest-strip" class="browse-rest-row">
+                <span class="muted small">Loading nearby restaurants...</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="voice-status" class="voice-status hidden"></div>
+
+        <div class="composer-wrap">
+          <form id="chat-form" class="chat-input-row">
+            <button id="btn-mic" class="btn-icon" type="button" title="Speak one message (English or Hinglish)" aria-label="Voice input">
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+            </button>
+            <textarea id="chat-input" rows="1" placeholder="Ask Genie or tap mic..." required></textarea>
+            <button id="btn-send" class="btn btn-primary send-btn" type="submit" aria-label="Send message">
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Live Cart + Order Tracker Column -->
+      <aside class="side-column">
+        <section class="panel cart-panel">
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <h2>Live Cart</h2>
+              <span id="cart-count-badge" class="cart-badge hidden">0</span>
+            </div>
+            <button id="btn-clear-cart" class="link-btn hidden" type="button">Clear</button>
+          </div>
+          <div id="cart-body" class="cart-body">
+            <div class="empty-state">
+              <div class="empty-state-icon">
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+              </div>
+              <p>Your cart is empty. Ask Genie to search menus and add a safe dish.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel order-panel">
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <h2>Order Tracker</h2>
+              <span class="demo-pill">Simulated</span>
+            </div>
+            <span id="order-live-dot" class="live-dot hidden">Live</span>
+          </div>
+          <div id="order-body" class="order-body">
+            <div class="empty-state">
+              <div class="empty-state-icon">
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </div>
+              <p>No active order yet. Live status updates, demo rider details, and route map appear here once placed.</p>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Option A: Sidebar + Bento Profile Hub Modal -->
+  <div id="profile-modal" class="modal-backdrop hidden">
+    <div class="modal-card modal-xl modal-scroll-shell" style="max-width:960px;height:min(88dvh,740px);">
+      <div class="panel-header modal-sticky-header">
+        <h2>My Profile &amp; Settings</h2>
+        <button id="btn-close-profile" class="close-btn" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="profile-shell">
+        <aside class="profile-rail">
+          <div>
+            <div class="rail-identity">
+              <span id="prof-rail-avatar" class="avatar-circle">U</span>
+              <div style="min-width:0;">
+                <div id="prof-rail-email" class="rail-name">user@example.com</div>
+                <div id="prof-rail-sub" class="rail-sub">Bengaluru · veg</div>
+              </div>
+            </div>
+            <nav class="rail-nav" aria-label="Profile sections">
+              <button id="ptab-overview" class="rail-tab active" type="button">
+                <svg class="icon-svg sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                Overview
+              </button>
+              <button id="ptab-orders" class="rail-tab" type="button">
+                <svg class="icon-svg sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+                Orders &amp; Chats
+              </button>
+              <button id="ptab-txns" class="rail-tab" type="button">
+                <svg class="icon-svg sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                Transactions
+              </button>
+              <button id="ptab-activity" class="rail-tab" type="button">
+                <svg class="icon-svg sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                Safety Activity
+              </button>
+              <button id="ptab-prefs" class="rail-tab" type="button">
+                <svg class="icon-svg sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                Likes &amp; Memory
+              </button>
+              <button id="ptab-groups" class="rail-tab" type="button">
+                <svg class="icon-svg sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                Saved Groups
+              </button>
+              <button id="ptab-address" class="rail-tab" type="button">
+                <svg class="icon-svg sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                Address &amp; Diet
+              </button>
+              <button id="ptab-account" class="rail-tab" type="button">
+                <svg class="icon-svg sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+                Account
+              </button>
+            </nav>
+          </div>
+          <button id="rail-logout-btn" class="rail-signout" type="button">
+            <svg class="icon-svg sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+            Sign out
+          </button>
+        </aside>
+
+        <div class="profile-canvas">
+          <!-- Tab 1: Bento Overview -->
+          <div id="ppanel-overview">
+            <div id="prof-hero-banner" class="profile-hero"></div>
+            <div id="prof-stats-grid" class="stat-grid"></div>
+            <div id="prof-overview-extra"></div>
+          </div>
+
+        <!-- Tab 2: Orders, Chats, Group Orders & Reviews (paginated!) -->
+        <div id="ppanel-orders" class="hidden">
+          <div class="sub-tab-row" style="flex-wrap:wrap;">
+            <button id="subtab-orders" class="sub-tab active" type="button">Orders</button>
+            <button id="subtab-chats" class="sub-tab" type="button">Chats</button>
+            <button id="subtab-groups" class="sub-tab" type="button">Group Orders</button>
+            <button id="subtab-reviews" class="sub-tab" type="button">Reviews</button>
+          </div>
+          <div id="orders-filter-bar" class="hist-filter-bar">
+            <input id="oh-search" type="search" class="search-input" placeholder="Search restaurant, cuisine or order ID..." />
+            <select id="oh-status" class="mini-select">
+              <option value="">All statuses</option>
+              <option value="PLACED">Placed</option>
+              <option value="ACCEPTED">Accepted</option>
+              <option value="PREPARING">Preparing</option>
+              <option value="OUT_FOR_DELIVERY">Out for delivery</option>
+              <option value="DELIVERED">Delivered</option>
+              <option value="CANCELLED">Cancelled</option>
+            </select>
+          </div>
+          <div id="chats-filter-bar" class="hist-filter-bar hidden">
+            <input id="ch-search" type="search" class="search-input" placeholder="Search chat title..." />
+          </div>
+          <div id="grphist-filter-bar" class="hist-filter-bar hidden">
+            <select id="gh-status" class="mini-select">
+              <option value="">All group statuses</option>
+              <option value="OPEN">Open</option>
+              <option value="PLACED">Placed</option>
+              <option value="CANCELLED">Cancelled</option>
+            </select>
+          </div>
+          <div id="prof-order-history" style="display:flex;flex-direction:column;gap:10px;"></div>
+          <div id="prof-order-pager"></div>
+          <div id="prof-chat-history" class="hidden" style="display:flex;flex-direction:column;gap:10px;"></div>
+          <div id="prof-chat-pager" class="hidden"></div>
+          <div id="prof-group-history" class="hidden" style="display:flex;flex-direction:column;gap:10px;"></div>
+          <div id="prof-group-pager" class="hidden"></div>
+          <div id="prof-review-history" class="hidden" style="display:flex;flex-direction:column;gap:10px;"></div>
+          <div id="prof-review-pager" class="hidden"></div>
+        </div>
+
+        <!-- Dedicated Transaction History Tab -->
+        <div id="ppanel-txns" class="hidden">
+          <div class="row-between" style="margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+            <div>
+              <h3 style="margin:0;font-size:1rem;">Transaction History</h3>
+              <p class="muted small" style="margin:2px 0 0;">All sandbox card, UPI, net banking &amp; COD payment events linked to your orders.</p>
+            </div>
+            <span class="demo-pill">Sandbox Ledger</span>
+          </div>
+          <div class="hist-filter-bar txn-filters">
+            <input id="txn-search" type="search" class="search-input" placeholder="Search TXN ref, order ID, restaurant..." />
+            <select id="txn-status" class="mini-select">
+              <option value="">All statuses</option>
+              <option value="PAID">Paid</option>
+              <option value="COD_PENDING">COD Pending</option>
+              <option value="COD_COLLECTED">COD Collected</option>
+              <option value="PENDING">Pending</option>
+              <option value="FAILED">Failed</option>
+              <option value="EXPIRED">Expired</option>
+              <option value="REFUNDED">Refunded</option>
+              <option value="CANCELLED">Cancelled</option>
+            </select>
+            <select id="txn-method" class="mini-select">
+              <option value="">All methods</option>
+              <option value="CARD">Card</option>
+              <option value="UPI">UPI</option>
+              <option value="NET_BANKING">Net Banking</option>
+              <option value="COD">Cash on Delivery</option>
+            </select>
+            <input id="txn-from" type="date" class="mini-select" title="From date" />
+            <input id="txn-to" type="date" class="mini-select" title="To date" />
+            <button id="txn-clear-filters" class="link-btn" type="button">Reset</button>
+          </div>
+          <div id="prof-txn-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+          <div id="prof-txn-pager"></div>
+        </div>
+
+        <!-- Safety & Audit Activity History Tab -->
+        <div id="ppanel-activity" class="hidden">
+          <div class="row-between" style="margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+            <div>
+              <h3 style="margin:0;font-size:1rem;">Safety &amp; Activity Log</h3>
+              <p class="muted small" style="margin:2px 0 0;">History of your blocked allergens, diet checks, delivery range checks &amp; placed orders.</p>
+            </div>
+            <select id="aud-event" class="mini-select">
+              <option value="">All events</option>
+              <option value="ORDER_PLACED">Order Placed</option>
+              <option value="ALLERGEN_BLOCKED">Allergen Blocked</option>
+              <option value="DIET_BLOCKED">Diet Blocked</option>
+              <option value="RESTAURANT_CLOSED">Closed Restaurant</option>
+              <option value="OUT_OF_DELIVERY_RANGE">Out of Range</option>
+              <option value="PROMPT_INJECTION_STRIPPED">Untrusted Text Stripped</option>
+            </select>
+          </div>
+          <div id="prof-audit-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+          <div id="prof-audit-pager"></div>
+        </div>
+
+        <!-- Tab 3: Likes, Dislikes, Memory & Past Reviews -->
+        <div id="ppanel-prefs" class="hidden">
+          <form id="rest-pref-form" class="inline-form" style="margin-bottom:10px;">
+            <select id="rp-restaurant" class="mini-select" style="flex:1;min-width:190px;padding:9px 10px;border-radius:10px;font-size:0.84rem;" required></select>
+            <select id="rp-sentiment" class="mini-select" style="padding:9px 10px;border-radius:10px;font-size:0.84rem;">
+              <option value="like">Like Restaurant</option>
+              <option value="dislike">Dislike Restaurant</option>
+            </select>
+            <input type="text" id="rp-note" placeholder="Optional note (e.g. too oily, always fresh)" />
+            <button type="submit" class="btn btn-primary btn-sm">Save</button>
+          </form>
+          <form id="memory-form" class="inline-form" style="margin-bottom:12px;">
+            <input type="text" id="memory-input" placeholder="Add memory note (e.g. Less oil, no coriander)..." required />
+            <select id="memory-cat" class="mini-select" style="padding:9px 10px;border-radius:10px;font-size:0.82rem;">
+              <option value="preference">Preference</option>
+              <option value="dislike">Dislike</option>
+              <option value="like">Like</option>
+              <option value="note">Note</option>
+            </select>
+            <button type="submit" class="btn btn-outline btn-sm">Remember</button>
+          </form>
+          <div id="prof-prefs-content"></div>
+        </div>
+
+        <!-- Tab 4: Reusable Saved Friend Circles -->
+        <div id="ppanel-groups" class="hidden">
+          <form id="saved-group-form" class="form-section auth-form" style="margin-bottom:14px;">
+            <div class="grid-2">
+              <label>Group Name <input type="text" id="sg-name" placeholder="e.g. Friends Group, College Group, Office Group" required /></label>
+              <label>Default Payment
+                <select id="sg-pay-mode">
+                  <option value="INDIVIDUAL_PAYS">Each member pays own share</option>
+                  <option value="HOST_PAYS">Host pays for everyone</option>
+                </select>
+              </label>
+            </div>
+            <div class="grid-3">
+              <label>Member cap (₹, opt) <input type="number" id="sg-member-budget" min="50" step="10" placeholder="Optional" /></label>
+              <label>Party cap (₹, opt) <input type="number" id="sg-party-budget" min="50" step="10" placeholder="Optional" /></label>
+              <label>Max items/person <input type="number" id="sg-max-items" min="1" max="20" placeholder="Any" /></label>
+            </div>
+            <div id="sg-status" class="alert hidden"></div>
+            <button type="submit" class="btn btn-primary btn-sm">Save Group Circle</button>
+          </form>
+          <div id="saved-groups-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+        </div>
+
+        <!-- Tab 5: Address, GPS Map, Diet & Masked MCP Token -->
+        <div id="ppanel-address" class="hidden">
+          <div class="detect-bar">
+            <button id="btn-prof-detect" class="btn btn-outline btn-full" type="button">
+              <svg class="icon-svg sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+              Auto-detect my exact location
+            </button>
+            <div id="prof-loc-status" class="alert hidden"></div>
+            <div id="picker-map" class="map-box hidden"></div>
+            <p id="picker-map-hint" class="muted small hidden">Click or drag the map pin to adjust your delivery spot. Mouse wheel scrolls this form smoothly.</p>
+          </div>
+
+          <form id="profile-form" class="auth-form">
+            <div class="grid-2">
+              <label>Address Label
+                <select id="prof-label">
+                  <option value="Home">Home</option>
+                  <option value="Work">Work</option>
+                  <option value="Other">Other</option>
+                </select>
+              </label>
+              <label>City
+                <select id="prof-city">
+                  <option>Bengaluru</option>
+                  <option>Mumbai</option>
+                  <option>Delhi</option>
+                  <option>Hyderabad</option>
+                  <option>Chennai</option>
+                  <option>Pune</option>
+                </select>
+              </label>
+            </div>
+            <div class="grid-2">
+              <label>House / Flat / Floor <input type="text" id="prof-house" placeholder="Flat 402, Lotus Apt" /></label>
+              <label>Street / Road <input type="text" id="prof-street" placeholder="100 Feet Road" /></label>
+            </div>
+            <div class="grid-2">
+              <label>Area / Locality <input type="text" id="prof-area" placeholder="Indiranagar" /></label>
+              <label>Pincode <input type="text" id="prof-pincode" maxlength="10" placeholder="560038" /></label>
+            </div>
+            <label>Landmark (optional) <input type="text" id="prof-landmark" placeholder="Near Metro Station" /></label>
+            <label>Phone number (for delivery partner calls) <input type="tel" id="prof-phone" maxlength="20" placeholder="+91 9876543210" autocomplete="tel" /></label>
+            <label>Full display address <input type="text" id="prof-address" required /></label>
+            <div class="grid-2">
+              <label>Latitude <input type="number" step="any" id="prof-lat" /></label>
+              <label>Longitude <input type="number" step="any" id="prof-lng" /></label>
+            </div>
+
+            <div class="grid-2">
+              <label>Diet
+                <select id="prof-diet">
+                  <option value="veg">Veg</option>
+                  <option value="jain">Jain</option>
+                  <option value="eggetarian">Eggetarian</option>
+                  <option value="nonveg">Non-veg</option>
+                </select>
+              </label>
+              <label>Default budget (₹, leave blank to clear) <input type="number" id="prof-budget" min="50" step="10" placeholder="No default budget" /></label>
+            </div>
+
+            <fieldset class="allergen-fieldset">
+              <legend>Allergens</legend>
+              <div class="checkbox-grid" id="prof-allergens">
+                <label><input type="checkbox" value="peanut" /> Peanut</label>
+                <label><input type="checkbox" value="dairy" /> Dairy</label>
+                <label><input type="checkbox" value="gluten" /> Gluten</label>
+                <label><input type="checkbox" value="egg" /> Egg</label>
+                <label><input type="checkbox" value="shellfish" /> Shellfish</label>
+                <label><input type="checkbox" value="soy" /> Soy</label>
+                <label><input type="checkbox" value="tree_nut" /> Tree nut</label>
+              </div>
+            </fieldset>
+
+            <div id="profile-status" class="alert hidden"></div>
+            <button type="submit" class="btn btn-primary btn-full">Save address &amp; profile</button>
+          </form>
+
+          <div class="mcp-box">
+            <h3>Connect Another AI Assistant</h3>
+            <p class="muted small" style="margin:0;">Assistant URL: <code id="mcp-endpoint-url"></code></p>
+            <div class="token-row">
+              <input id="mcp-token-display" type="password" readonly aria-label="Assistant access token" />
+              <button id="btn-toggle-token" class="btn btn-outline btn-sm" type="button">Show</button>
+              <button id="btn-copy-token" class="btn btn-dark btn-sm" type="button">Copy</button>
+            </div>
+            <span class="muted small">Masked by default so your token stays hidden during screen shares.</span>
+          </div>
+        </div>
+
+        <!-- Tab 6: Security, Preferences & Account Lifecycle -->
+        <div id="ppanel-account" class="hidden">
+          <div class="info-card" style="margin-top:0;margin-bottom:14px;">
+            <span class="label">Profile Photo (DP)</span>
+            <div class="dp-row" style="margin-top:8px;">
+              <span id="dp-preview" class="avatar-circle lg">U</span>
+              <div style="display:flex;flex-direction:column;gap:6px;">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+                    Upload Photo
+                    <input type="file" id="dp-file-input" accept="image/png,image/jpeg,image/webp" hidden />
+                  </label>
+                  <button id="btn-remove-dp" class="link-btn" type="button">Remove photo</button>
+                </div>
+                <span class="muted small">Auto-resized to 160×160 JPEG and saved securely to your profile.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="info-card" style="margin-top:0;margin-bottom:14px;">
+            <span class="label">Preferences (Saved in this browser)</span>
+            <div class="row-between" style="margin-top:6px;">
+              <div>
+                <div class="title">Theme</div>
+                <div class="muted small">Switch between Light and Dark appearance.</div>
+              </div>
+              <button id="acc-theme-btn" class="btn btn-outline btn-sm" type="button">Switch to Dark</button>
+            </div>
+            <div class="row-between" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);">
+              <div>
+                <div class="title">Accent Color</div>
+                <div class="muted small">Personalize buttons and highlights.</div>
+              </div>
+              <div class="accent-picker" id="accent-picker">
+                <button type="button" class="accent-btn active" data-accent-pick="saffron"><span class="accent-dot" style="background:#e84c22"></span>Saffron</button>
+                <button type="button" class="accent-btn" data-accent-pick="emerald"><span class="accent-dot" style="background:#0e8a52"></span>Emerald</button>
+                <button type="button" class="accent-btn" data-accent-pick="indigo"><span class="accent-dot" style="background:#4f46e5"></span>Indigo</button>
+              </div>
+            </div>
+            <div class="row-between" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);">
+              <div>
+                <div class="title">Order status chime</div>
+                <div class="muted small">Play a soft subtle chime when an order moves to a new stage.</div>
+              </div>
+              <button id="acc-sound-btn" class="btn btn-outline btn-sm" type="button">Sound: On</button>
+            </div>
+          </div>
+
+          <form id="change-password-form" class="form-section auth-form">
+            <h3 style="margin:0;font-size:0.94rem;">Change Password</h3>
+            <p id="pw-eval-note" class="muted small hidden" style="margin:0;">Password changes are unavailable for temporary guest sessions.</p>
+            <label>Current password <input type="password" id="pw-current" required autocomplete="current-password" /></label>
+            <div class="grid-2">
+              <label>New password <input type="password" id="pw-new" required minlength="8" autocomplete="new-password" placeholder="Min 8 characters" /></label>
+              <label>Confirm new password <input type="password" id="pw-confirm" required minlength="8" autocomplete="new-password" placeholder="Repeat password" /></label>
+            </div>
+            <div id="pw-status" class="alert hidden"></div>
+            <button id="btn-change-pw" type="submit" class="btn btn-primary btn-sm">Update Password</button>
+          </form>
+
+          <form id="delete-account-form" class="danger-zone auth-form">
+            <h3>Danger Zone — Delete Account</h3>
+            <p class="muted small" style="margin:0;">Permanently deletes your profile, carts, orders, chat history, reviews, saved groups, and preferences. This cannot be undone.</p>
+            <p id="del-eval-note" class="muted small hidden" style="margin:0;">Account deletion is disabled for temporary guest sessions.</p>
+            <div class="grid-2">
+              <label>Your password <input type="password" id="del-password" required autocomplete="current-password" /></label>
+              <label>Type <code>DELETE</code> to confirm <input type="text" id="del-confirm" required placeholder="DELETE" /></label>
+            </div>
+            <div id="del-status" class="alert hidden"></div>
+            <button id="btn-delete-account" type="submit" class="btn btn-danger btn-sm">Permanently Delete Account</button>
+          </form>
+        </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full Menu Browser Modal (Photos, Servings, Safety & One-Click Add) -->
+  <div id="menu-modal" class="modal-backdrop hidden">
+    <div class="modal-card modal-xl modal-scroll-shell">
+      <div class="panel-header modal-sticky-header">
+        <div class="panel-title-wrap">
+          <h2>Browse Full Menu</h2>
+          <span class="demo-pill">Representative photos</span>
+        </div>
+        <button id="btn-close-menu" class="close-btn" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="modal-scroll-body">
+        <div class="grid-2" style="margin-bottom:10px;">
+          <label class="small" style="display:flex;flex-direction:column;gap:4px;font-weight:600;color:var(--ink-secondary);">
+            Restaurant
+            <select id="mb-restaurant" class="search-input"></select>
+          </label>
+          <label class="small" style="display:flex;flex-direction:column;gap:4px;font-weight:600;color:var(--ink-secondary);">
+            Search Dishes
+            <input id="mb-search" type="text" class="search-input" placeholder="e.g. dosa, biryani, paneer..." />
+          </label>
+        </div>
+        <div class="menu-filter-bar" id="mb-diet-filters">
+          <button class="pill-btn active" data-mb-filter="" type="button">All</button>
+          <button class="pill-btn" data-mb-filter="veg" type="button">Veg</button>
+          <button class="pill-btn" data-mb-filter="jain" type="button">Jain</button>
+          <button class="pill-btn" data-mb-filter="egg" type="button">Egg</button>
+          <button class="pill-btn" data-mb-filter="nonveg" type="button">Non-veg</button>
+          <span class="muted small" style="margin-left:auto;">Portions &amp; photos are representative estimates.</span>
+        </div>
+        <div id="mb-rest-meta" class="info-card" style="margin-bottom:12px;"></div>
+        <div id="mb-dish-grid" class="menu-card-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Group Order Host Modal -->
+  <div id="group-modal" class="modal-backdrop hidden">
+    <div class="modal-card modal-wide modal-scroll-shell">
+      <div class="panel-header modal-sticky-header">
+        <div class="panel-title-wrap">
+          <h2>Group Orders</h2>
+          <span class="demo-pill">Demo payment</span>
+        </div>
+        <button id="btn-close-group" class="close-btn" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="modal-scroll-body">
+        <form id="group-create-form" class="auth-form">
+          <label>Pre-load a saved group (optional)
+            <select id="gc-saved-group">
+              <option value="">None — friends join via share link</option>
+            </select>
+          </label>
+          <div class="grid-2">
+            <label>Party Title <input type="text" id="gc-title" value="Friends Dinner" required /></label>
+            <label>Search Restaurants <input type="text" id="gc-rest-search" class="search-input" placeholder="Filter by name or cuisine..." /></label>
+          </div>
+          <label>Restaurant
+            <select id="gc-restaurant" required disabled>
+              <option value="">Loading nearby restaurants...</option>
+            </select>
+          </label>
+          <label>Payment Split
+            <select id="gc-pay-mode">
+              <option value="INDIVIDUAL_PAYS">Each friend pays their own share (split delivery fee)</option>
+              <option value="HOST_PAYS">I (host) pay for everyone</option>
+            </select>
+          </label>
+          <div class="grid-3">
+            <label>Per-person cap (₹) <input type="number" id="gc-member-budget" min="50" step="10" placeholder="Optional" /></label>
+            <label>Party total cap (₹) <input type="number" id="gc-party-budget" min="50" step="10" placeholder="Optional" /></label>
+            <label>Max items/person <input type="number" id="gc-max-items" min="1" max="20" placeholder="Any" /></label>
+          </div>
+          <div id="gc-status" class="alert hidden"></div>
+          <button id="btn-create-group" type="submit" class="btn btn-primary btn-full" disabled>Create Shareable Group Link</button>
+        </form>
+        <div id="group-list" style="display:flex;flex-direction:column;gap:10px;margin-top:16px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Multi-Step Checkout Modal (Cart -> Address -> Review -> Payment Timer -> Order Placed) -->
+  <div id="checkout-modal" class="modal-backdrop hidden">
+    <div class="modal-card modal-xl modal-scroll-shell" style="max-width:920px;height:min(90dvh,780px);">
+      <div class="panel-header modal-sticky-header">
+        <div class="panel-title-wrap">
+          <h2>Secure Checkout</h2>
+          <span class="demo-pill">Sandbox payment</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span id="co-timer-pill" class="timer-pill hidden">05:00</span>
+          <button id="btn-close-checkout" class="close-btn" type="button" aria-label="Close">×</button>
+        </div>
+      </div>
+
+      <div class="checkout-stepper" id="co-stepper" aria-label="Checkout progress">
+        <button type="button" class="co-step active" data-co-step="1"><span>1</span> Cart</button>
+        <button type="button" class="co-step" data-co-step="2"><span>2</span> Address</button>
+        <button type="button" class="co-step" data-co-step="3"><span>3</span> Review</button>
+        <button type="button" class="co-step" data-co-step="4"><span>4</span> Payment</button>
+        <button type="button" class="co-step" data-co-step="5"><span>5</span> Confirmed</button>
+      </div>
+
+      <div class="modal-scroll-body" id="co-body">
+        <div id="co-alert" class="alert hidden" style="margin-bottom:12px;"></div>
+
+        <!-- Step 1: Cart Summary -->
+        <div id="co-step-1"></div>
+
+        <!-- Step 2: Address Selection & Form -->
+        <div id="co-step-2" class="hidden">
+          <div id="co-saved-addrs" class="addr-grid"></div>
+          <div id="co-serviceability" class="alert hidden" style="margin:10px 0;"></div>
+          <details id="co-addr-details" class="form-section" open style="margin-top:12px;">
+            <summary id="co-addr-form-title">Add new delivery address</summary>
+            <button id="btn-co-detect" class="btn btn-outline btn-sm" type="button" style="align-self:flex-start;">
+              Auto-detect my GPS location
+            </button>
+            <form id="co-addr-form" class="auth-form">
+              <input type="hidden" id="coa-id" />
+              <div class="grid-3">
+                <label>Label
+                  <select id="coa-label">
+                    <option value="Home">Home</option>
+                    <option value="Work">Work</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </label>
+                <label>Full Name * <input type="text" id="coa-name" required minlength="2" placeholder="Recipient name" /></label>
+                <label>Mobile Number * <input type="tel" id="coa-phone" required placeholder="+91 9876543210" /></label>
+              </div>
+              <div class="grid-2">
+                <label>House / Flat / Floor <input type="text" id="coa-house" placeholder="Flat 402, Lotus Apt" /></label>
+                <label>Street / Road * <input type="text" id="coa-street" required placeholder="100 Feet Road" /></label>
+              </div>
+              <div class="grid-2">
+                <label>Area / Locality <input type="text" id="coa-area" placeholder="Indiranagar" /></label>
+                <label>Landmark <input type="text" id="coa-landmark" placeholder="Near Metro Station" /></label>
+              </div>
+              <div class="grid-3">
+                <label>City *
+                  <select id="coa-city">
+                    <option>Bengaluru</option>
+                    <option>Mumbai</option>
+                    <option>Delhi</option>
+                    <option>Hyderabad</option>
+                    <option>Chennai</option>
+                    <option>Pune</option>
+                  </select>
+                </label>
+                <label>State * <input type="text" id="coa-state" required placeholder="Karnataka" value="Karnataka" /></label>
+                <label>PIN Code * <input type="text" id="coa-pin" required pattern="[0-9]{6}" maxlength="6" placeholder="560038" /></label>
+              </div>
+              <div class="grid-2">
+                <label>Latitude <input type="number" step="any" id="coa-lat" /></label>
+                <label>Longitude <input type="number" step="any" id="coa-lng" /></label>
+              </div>
+              <label style="flex-direction:row;align-items:center;gap:8px;font-weight:500;">
+                <input type="checkbox" id="coa-save" checked style="width:auto;" /> Save this address to my account
+              </label>
+              <div class="row-between" style="flex-wrap:wrap;gap:8px;">
+                <button type="button" class="btn btn-outline" id="btn-co-back-1">← Back to Cart</button>
+                <button type="submit" class="btn btn-primary" id="btn-co-use-addr">Deliver Here &amp; Review →</button>
+              </div>
+            </form>
+          </details>
+        </div>
+
+        <!-- Step 3: Full Review -->
+        <div id="co-step-3" class="hidden"></div>
+
+        <!-- Step 4: Payment & Live Countdown Timer -->
+        <div id="co-step-4" class="hidden"></div>
+
+        <!-- Step 5: Order Placed Confirmation -->
+        <div id="co-step-5" class="hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Transaction Receipt Detail Modal -->
+  <div id="txn-detail-modal" class="modal-backdrop hidden" style="z-index:95;">
+    <div class="modal-card modal-wide modal-scroll-shell">
+      <div class="panel-header modal-sticky-header">
+        <div class="panel-title-wrap">
+          <h2>Transaction Receipt</h2>
+          <span class="demo-pill">Sandbox</span>
+        </div>
+        <button id="btn-close-txn-detail" class="close-btn" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="modal-scroll-body" id="txn-detail-body"></div>
+    </div>
+  </div>
+
+  <!-- In-app Confirmation Modal (replaces native browser confirm()) -->
+  <div id="confirm-modal" class="modal-backdrop hidden" style="z-index:100;">
+    <div class="modal-card confirm-card">
+      <h3 id="confirm-title">Are you sure?</h3>
+      <p id="confirm-message"></p>
+      <div class="confirm-actions">
+        <button id="confirm-cancel" class="btn btn-outline btn-sm" type="button">Cancel</button>
+        <button id="confirm-ok" class="btn btn-primary btn-sm" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="/static/app.js"></script>
+  <script src="/static/checkout.js"></script>
+</body>
+</html>

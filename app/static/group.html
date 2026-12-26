@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Twiggy Genie — Group Order</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script>
+    try {
+      if (localStorage.getItem("twiggy_theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");
+    } catch (_) {}
+  </script>
+</head>
+<body class="group-page">
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-mark small">T</div>
+      <span class="brand-title">Twiggy Genie</span>
+      <span class="brand-sub">Group Order</span>
+      <span id="grp-code-badge" class="chip dark-chip hidden"></span>
+    </div>
+    <div class="topbar-actions">
+      <span class="demo-pill">Demo payment</span>
+      <a class="btn btn-nav-outline" href="/">Open Genie App</a>
+    </div>
+  </header>
+
+  <main class="group-shell">
+    <section class="panel" id="grp-summary-card">
+      <div class="panel-header">
+        <h2 id="grp-title">Loading group order...</h2>
+        <span id="grp-status-pill" class="status-pill">OPEN</span>
+      </div>
+      <div class="cart-body" id="grp-rules-body"></div>
+    </section>
+
+    <div class="group-grid">
+      <section class="panel">
+        <div class="panel-header">
+          <h2 id="grp-menu-heading">1. Join &amp; Pick Your Dish</h2>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span id="grp-member-badge" class="muted small"></span>
+            <button id="btn-switch-member" class="link-btn hidden" type="button">Switch member</button>
+          </div>
+        </div>
+        <div class="cart-body">
+          <div id="grp-error" class="alert alert-error hidden"></div>
+          <div id="grp-ok" class="alert alert-ok hidden"></div>
+
+          <div id="grp-preloaded-pick" class="hidden" style="margin-bottom:12px;">
+            <div class="muted small" style="margin-bottom:6px;">Already added to this group? Tap your name to start:</div>
+            <div id="grp-preloaded-btns" class="member-chip-list"></div>
+          </div>
+
+          <form id="join-form" class="auth-form">
+            <label>Your name <input type="text" id="jm-name" required placeholder="e.g. Rahul" /></label>
+            <div class="grid-2">
+              <label>Your diet
+                <select id="jm-diet">
+                  <option value="veg">Veg</option>
+                  <option value="jain">Jain</option>
+                  <option value="eggetarian">Eggetarian</option>
+                  <option value="nonveg">Non-veg</option>
+                </select>
+              </label>
+              <label>Allergens (comma-separated)
+                <input type="text" id="jm-allergens" placeholder="e.g. peanut, dairy" />
+              </label>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Join Group Order</button>
+          </form>
+
+          <div id="grp-menu-list" class="menu-list hidden"></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>2. Group Cart &amp; Split</h2>
+          <span id="grp-total-pill" class="chip dark-chip">₹0</span>
+        </div>
+        <div class="cart-body" id="grp-members-body">
+          <p class="muted">Members' items and exact share to pay appear here live.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const SHARE_CODE = window.location.pathname.split("/").filter(Boolean).pop().toUpperCase();
+    const MEMBER_KEY = `twiggy_grp_member_${SHARE_CODE}`;
+    let memberId = localStorage.getItem(MEMBER_KEY) || "";
+    let groupData = null;
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (v) => String(v ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
+
+    function flash(type, msg) {
+      $("grp-error").classList.add("hidden");
+      $("grp-ok").classList.add("hidden");
+      if (!msg) return;
+      const el = $(type === "ok" ? "grp-ok" : "grp-error");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
+    function dietBadge(vegType) {
+      const cls = vegType === "nonveg" ? "nonveg" : vegType === "egg" ? "egg" : "";
+      return `<span class="diet-mark ${cls}" title="${esc(vegType)}"></span>`;
+    }
+
+    function budgetBar(label, used, cap) {
+      if (cap == null || cap <= 0) return "";
+      const pct = Math.min(100, Math.round((used / cap) * 100));
+      const warn = pct >= 85 ? "warn" : "";
+      return `<div class="budget-bar">
+        <div class="row-between small"><span>${esc(label)}</span><strong>₹${esc(Math.max(0, cap - used).toFixed(0))} left of ₹${esc(cap)}</strong></div>
+        <div class="budget-bar-track"><div class="budget-bar-fill ${warn}" style="width:${pct}%"></div></div>
+      </div>`;
+    }
+
+    let pollTimer = null;
+    async function fetchGroup() {
+      const q = memberId ? `?member_id=${encodeURIComponent(memberId)}` : "";
+      const resp = await fetch(`/api/group-orders/${encodeURIComponent(SHARE_CODE)}${q}`);
+      if (!resp.ok) {
+        if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+        $("grp-code-badge").classList.add("hidden");
+        $("grp-title").textContent = "Group order not found";
+        $("grp-status-pill").textContent = "NOT FOUND";
+        $("grp-status-pill").classList.add("err");
+        $("grp-rules-body").innerHTML = `<p class="muted" style="margin:0;">We couldn't find group code <code>${esc(SHARE_CODE)}</code>. Double-check the link with the host or open Twiggy Genie to start a new group order.</p>`;
+        const grid = document.querySelector(".group-grid");
+        if (grid) grid.classList.add("hidden");
+        return;
+      }
+      groupData = await resp.json();
+      $("grp-code-badge").classList.remove("hidden");
+      $("grp-status-pill").classList.remove("err");
+      const grid = document.querySelector(".group-grid");
+      if (grid) grid.classList.remove("hidden");
+      renderGroup();
+    }
+
+    function renderGroup() {
+      const g = groupData;
+      $("grp-code-badge").textContent = g.share_code;
+      $("grp-title").textContent = `${g.title} · ${g.restaurant.name}`;
+      $("grp-status-pill").textContent = g.status;
+      $("grp-total-pill").textContent = `₹${g.totals.grand_total}`;
+
+      const rules = [];
+      rules.push(g.payment_mode === "INDIVIDUAL_PAYS" ? "Individual pays (split delivery fee)" : "Host pays full group bill");
+      rules.push(g.rules.member_budget != null ? `Member cap: ₹${g.rules.member_budget}` : "No member cap");
+      rules.push(g.rules.party_budget != null ? `Party cap: ₹${g.rules.party_budget}` : "No party cap");
+      rules.push(g.rules.max_items_per_member != null ? `Max ${g.rules.max_items_per_member} item(s)/person` : "Unlimited items");
+
+      $("grp-rules-body").innerHTML = `
+        <div class="muted small">${esc(g.restaurant.address)} · Demo phone: ${esc(g.restaurant.phone)} · ${esc(g.restaurant.distance_km)} km</div>
+        <div class="chip-row" style="margin-top:10px;">${rules.map((r) => `<span class="chip light-chip">${esc(r)}</span>`).join("")}</div>
+        ${budgetBar("Party budget", g.totals.subtotal, g.rules.party_budget)}
+      `;
+
+      const me = (g.members || []).find((m) => m.member_id === memberId);
+      const preBox = $("grp-preloaded-pick");
+      const preBtns = $("grp-preloaded-btns");
+      if (me && g.status === "OPEN") {
+        if (preBox) preBox.classList.add("hidden");
+        $("join-form").classList.add("hidden");
+        $("grp-menu-list").classList.remove("hidden");
+        $("grp-member-badge").textContent = `${me.name} · ${me.diet}`;
+        $("btn-switch-member").classList.remove("hidden");
+        const myQtyByDish = {};
+        for (const it of me.items || []) myQtyByDish[it.dish_id] = it.quantity;
+
+        const memBar = budgetBar("Your member budget", me.subtotal, g.rules.member_budget);
+        $("grp-menu-list").innerHTML = memBar + `<div class="muted small" style="margin:4px 0 8px;">Photos &amp; serving sizes are representative estimates for this menu.</div>` + g.menu.map((d) => {
+          const qty = myQtyByDish[d.id] || 0;
+          const blocked = !d.is_safe_for_member;
+          return `<div class="history-row ${blocked ? "menu-blocked" : ""}" style="align-items:flex-start;">
+            <img class="dish-thumb" src="${esc(d.image_url || "/static/images/dishes/default_meal.jpg")}" alt="${esc(d.name)}" loading="lazy" />
+            <div class="history-main" style="cursor:default;">
+              <div class="history-title">${dietBadge(d.veg_type)} ${esc(d.name)} · ₹${esc(d.price)}</div>
+              <div class="history-meta" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px;">
+                <span class="serves-pill">${esc(d.serves_label || "Serves 1")}</span>
+                <span>${esc(d.veg_type)}${d.jain_friendly ? " · Jain" : ""} · Spice ${esc(d.spice_level)}/5 · ★${esc(d.rating)} · <code>${esc(d.id)}</code></span>
+              </div>
+              ${d.allergens.length ? `<div class="muted small" style="margin-top:2px;">Contains: ${esc(d.allergens.join(", "))}</div>` : ""}
+              ${blocked ? `<div class="small" style="color:var(--err);margin-top:3px;font-weight:500;">${esc(d.safety_warnings.join(" "))}</div>` : ""}
+            </div>
+            ${blocked ? `<span class="chip allergen">Blocked</span>` : `
+              <div class="qty-ctrl">
+                ${qty > 0 ? `<button class="qty-btn" data-did="${esc(d.id)}" data-q="${qty - 1}" type="button">−</button><span>${qty}</span>` : ""}
+                <button class="btn btn-outline btn-sm" style="min-height:40px;" data-did="${esc(d.id)}" data-q="${qty + 1}" type="button">${qty > 0 ? "+" : "Add"}</button>
+              </div>`}
+          </div>`;
+        }).join("");
+
+        $("grp-menu-list").querySelectorAll("[data-did]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            flash("", "");
+            const resp = await fetch(`/api/group-orders/${encodeURIComponent(SHARE_CODE)}/items`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ member_id: memberId, dish_id: btn.dataset.did, quantity: Number(btn.dataset.q) }),
+            });
+            const data = await resp.json().catch(() => ({}));
+            if (!resp.ok) {
+              flash("error", data.detail || "Could not update item.");
+              return;
+            }
+            groupData = data;
+            renderGroup();
+            flash("ok", "Selection updated.");
+          });
+        });
+      } else if (g.status !== "OPEN") {
+        $("btn-switch-member").classList.add("hidden");
+        if (preBox) preBox.classList.add("hidden");
+        $("join-form").classList.add("hidden");
+        $("grp-menu-list").classList.remove("hidden");
+        $("grp-menu-list").innerHTML = `<div class="alert alert-ok">This group order is now <strong>${esc(g.status)}</strong>.</div>`;
+      } else {
+        $("btn-switch-member").classList.add("hidden");
+        $("grp-member-badge").textContent = "";
+        if (preBox && preBtns && (g.members || []).length) {
+          preBtns.innerHTML = g.members
+            .map(
+              (m) => `<button type="button" class="btn btn-outline btn-sm" style="min-height:40px;" data-pick-mem="${esc(m.member_id)}">${esc(m.name)} (${esc(m.diet)})</button>`
+            )
+            .join("");
+          preBtns.querySelectorAll("[data-pick-mem]").forEach((btn) =>
+            btn.addEventListener("click", async () => {
+              // Fetch personalized safety flags BEFORE rendering menu (zero unblocked flash!).
+              btn.disabled = true;
+              const pickedId = btn.dataset.pickMem;
+              const resp = await fetch(`/api/group-orders/${encodeURIComponent(SHARE_CODE)}?member_id=${encodeURIComponent(pickedId)}`);
+              if (!resp.ok) {
+                btn.disabled = false;
+                flash("error", "Could not load member profile. Please try again.");
+                return;
+              }
+              memberId = pickedId;
+              localStorage.setItem(MEMBER_KEY, memberId);
+              groupData = await resp.json();
+              renderGroup();
+              flash("ok", "Welcome! Dishes are filtered for your diet and allergens.");
+            })
+          );
+          preBox.classList.remove("hidden");
+        } else if (preBox) {
+          preBox.classList.add("hidden");
+        }
+        $("join-form").classList.remove("hidden");
+        $("grp-menu-list").classList.add("hidden");
+      }
+
+      const mb = $("grp-members-body");
+      if (!g.members.length) {
+        mb.innerHTML = `<p class="muted">No members joined yet — be the first to add your dish.</p>`;
+        return;
+      }
+      mb.innerHTML = g.members.map((m) => {
+        const itemsHtml = m.items.length
+          ? m.items.map((it) => `<div class="small">${esc(it.quantity)}× ${esc(it.name)} — ₹${esc(it.line_total)}</div>`).join("")
+          : `<div class="muted small">Choosing...</div>`;
+        const payRow = g.payment_mode === "INDIVIDUAL_PAYS" && m.items.length
+          ? `<div class="row-between" style="margin-top:8px;padding-top:6px;border-top:1px dashed var(--border);">
+               <strong class="small">Your share: ₹${esc(m.amount_due)}</strong>
+               ${m.is_paid ? `<span class="status-pill">PAID (DEMO)</span>` : (m.member_id === memberId ? `<button class="btn btn-outline btn-sm" data-pay="${esc(m.member_id)}" type="button">Mark paid (demo)</button>` : `<span class="muted small">Pending</span>`)}
+             </div>`
+          : "";
+        return `<div class="info-card">
+          <div class="row-between">
+            <span class="title">${esc(m.name)} <span class="muted small">(${esc(m.diet)})</span></span>
+            <span class="muted small">₹${esc(m.subtotal)}${m.budget_remaining != null ? ` · ₹${esc(m.budget_remaining)} left` : ""}</span>
+          </div>
+          ${itemsHtml}
+          ${payRow}
+        </div>`;
+      }).join("") + `
+        <div class="cart-totals" style="margin-top:14px;">
+          <div class="row"><span>Group Subtotal</span><span>₹${esc(g.totals.subtotal)}</span></div>
+          <div class="row"><span>Delivery Fee</span><span>₹${esc(g.totals.delivery_fee)}</span></div>
+          <div class="row grand"><span>Grand Total</span><span>₹${esc(g.totals.grand_total)}</span></div>
+        </div>
+      `;
+
+      mb.querySelectorAll("[data-pay]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const resp = await fetch(`/api/group-orders/${encodeURIComponent(SHARE_CODE)}/members/${encodeURIComponent(btn.dataset.pay)}/pay`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ is_paid: true }),
+          });
+          if (resp.ok) {
+            groupData = await resp.json();
+            renderGroup();
+            flash("ok", "Share marked as paid (demo).");
+          }
+        });
+      });
+    }
+
+    $("join-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      flash("", "");
+      const allergens = $("jm-allergens").value.split(",").map((s) => s.trim()).filter(Boolean);
+      const resp = await fetch(`/api/group-orders/${encodeURIComponent(SHARE_CODE)}/join`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ member_name: $("jm-name").value.trim(), diet: $("jm-diet").value, allergens }),
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        flash("error", data.detail || "Could not join group order.");
+        return;
+      }
+      memberId = data.member_id;
+      localStorage.setItem(MEMBER_KEY, memberId);
+      groupData = data.group;
+      renderGroup();
+      flash("ok", "Joined! Pick your dishes below.");
+    });
+
+    $("btn-switch-member").addEventListener("click", () => {
+      memberId = "";
+      localStorage.removeItem(MEMBER_KEY);
+      flash("", "");
+      fetchGroup();
+    });
+
+    fetchGroup();
+    pollTimer = setInterval(fetchGroup, 3500);
+  </script>
+</body>
+</html>

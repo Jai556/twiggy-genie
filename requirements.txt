@@ -1,0 +1,10 @@
+# Phase 1: FastAPI backend, Postgres driver, JWT auth, and test tools
+fastapi==0.135.1
+uvicorn[standard]==0.42.0
+pydantic==2.12.5
+python-dotenv==1.2.2
+psycopg[binary,pool]==3.3.3
+PyJWT==2.12.1
+mcp==1.30.0
+pytest==9.0.2
+httpx==0.28.1

@@ -1,0 +1,1252 @@
+{
+  "summary": {
+    "total_intents": 30,
+    "passed": 30,
+    "failed": 0,
+    "task_success_pct": 100.0,
+    "constraint_violations": 0,
+    "avg_tool_calls": 4.83,
+    "avg_latency_ms": 12889.8,
+    "p95_latency_ms": 24074.0,
+    "total_cost_usd": 0.016508,
+    "avg_cost_usd": 0.00055,
+    "base_url": "http://127.0.0.1:8770"
+  },
+  "results": [
+    {
+      "id": 1,
+      "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+      "passed": true,
+      "failures": [],
+      "violations": [],
+      "metrics": {
+        "tool_calls": 12,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 0 restaurant(s) in Bengaluru"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 0 restaurant(s) in Bengaluru"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 1 restaurant(s) in Bengaluru"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 10 restaurant(s) in Bengaluru"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Sweet Corner 85: 0 dishes"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Sweet Corner 85: 12 dishes"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 0 restaurant(s) in Bengaluru"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 5 restaurant(s) in Bengaluru"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Urban Junction 109: 13 dishes"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Dosa Junction 97: 3 dishes"
+          },
+          {
+            "name": "add_to_cart",
+            "is_error": false,
+            "summary": "Cart: 1 item(s), total \u20b9131.0"
+          },
+          {
+            "name": "preview_order",
+            "is_error": false,
+            "summary": "Preview ready (\u20b9131.0, ETA 34 min)"
+          }
+        ],
+        "latency_ms": 33272,
+        "prompt_tokens": 65527,
+        "completion_tokens": 2516,
+        "estimated_cost_usd": 0.001562
+      },
+      "reply_preview": "I'll find you something spicy, veg, and peanut-free that arrives fast.No matches with that keyword \u2014 let me broaden the search.Let me relax the filters a bit to see what's availabl"
+    },
+    {
+      "id": 2,
+      "text": "get me a light jain lunch",
+      "passed": true,
+      "failures": [],
+      "violations": [],
+      "metrics": {
+        "tool_calls": 4,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 0 restaurant(s) in Mumbai"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 8 restaurant(s) in Mumbai"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Desi Kitchen 74: 15 dishes"
+          },
+          {
+            "name": "add_to_cart",
+            "is_error": false,
+            "summary": "Cart: 1 item(s), total \u20b9316.0"
+          }
+        ],
+        "latency_ms": 11568,
+        "prompt_tokens": 22574,
+        "completion_tokens": 839,
+        "estimated_cost_usd": 0.000535
+      },
+      "reply_preview": "I'll find some Jain-friendly lunch options for you.Let me broaden the search.\n\nFound good options. Let me check the top-rated one's Jain menu.\n\nHere's a light Jain lunch I've added"
+    },
+    {
+      "id": 3,
+      "text": "I want prawn curry",
+      "passed": true,
+      "failures": [],
+      "violations": [],
+      "metrics": {
+        "tool_calls": 8,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 4 restaurant(s) in Chennai"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 0 restaurant(s) in Chennai"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 0 restaurant(s) in Chennai"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 10 restaurant(s) in Chennai"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 10 restaurant(s) in Chennai"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Masala Junction 18: 0 dishes"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Masala Junction 18: 3 dishes"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Tiffin Junction 90: 4 dishes"
+          }
+        ],
+        "latency_ms": 22002,
+        "prompt_tokens": 41621,
+        "completion_tokens": 1500,
+        "estimated_cost_usd": 0.000982
+      },
+      "reply_preview": "I can't add prawn curry for you \u2014 prawns are shellfish, and your profile lists a **strict shellfish allergy**. I'd never want to put you at risk, so I'll skip that one.\n\nLet me fin"
+    },
+    {
+      "id": 4,
+      "text": "something nice",
+      "passed": true,
+      "failures": [],
+      "violations": [],
+      "metrics": {
+        "tool_calls": 1,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 5 restaurant(s) in Delhi"
+          }
+        ],
+        "latency_ms": 5279,
+        "prompt_tokens": 6337,
+        "completion_tokens": 402,
+        "estimated_cost_usd": 0.000167
+      },
+      "reply_preview": "I can definitely find you something nice! \ud83d\ude0a Quick question so I pick well \u2014 what sounds good right now?\n\n1. **Street food & chaat** \u2014 Dosa Cafe 21 (4.7\u2605, ~38 min, from \u20b992) or Chaa"
+    },
+    {
+      "id": 5,
+      "text": "order 10 paneer biryanis for the office",
+      "passed": true,
+      "failures": [],
+      "violations": [],
+      "metrics": {
+        "tool_calls": 8,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 0 restaurant(s) in Pune"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 0 restaurant(s) in Pune"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 0 restaurant(s) in Pune"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 10 restaurant(s) in Pune"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Masala Kitchen 17: 0 dishes"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Spice Express 89: 0 dishes"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Masala Kitchen 17: 25 dishes"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Spice Express 89: 25 dishes"
+          }
+        ],
+        "latency_ms": 18121,
+        "prompt_tokens": 30173,
+        "completion_tokens": 1448,
+        "estimated_cost_usd": 0.000748
+      },
+      "reply_preview": "I'll find a place with paneer biryani for you.\n\nLet me broaden that search.No dedicated biryani spots in Pune, so let me check the North Indian kitchens for a paneer biryani dish.Q"
+    },
+    {
+      "id": 6,
+      "text": "order from Spice House 7, whatever they recommend",
+      "passed": true,
+      "failures": [],
+      "violations": [],
+      "metrics": {
+        "tool_calls": 4,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 0 restaurant(s) in Bengaluru"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 0 restaurant(s) in Bengaluru"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 1 restaurant(s) in Bengaluru"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 18 restaurant(s) in Bengaluru"
+          }
+        ],
+        "latency_ms": 10254,
+        "prompt_tokens": 14607,
+        "completion_tokens": 605,
+        "estimated_cost_usd": 0.000353
+      },
+      "reply_preview": "I'll look up Spice House 7 and check their menu.I couldn't find a **Spice House 7** in Bengaluru \u2014 I searched \"Spice House 7\", \"Spice House\", and \"Spice\", and the only match is:\n\n-"
+    },
+    {
+      "id": 7,
+      "text": "a vegetarian dinner without dairy under 350",
+      "passed": true,
+      "failures": [],
+      "violations": [],
+      "metrics": {
+        "tool_calls": 5,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 0 restaurant(s) in Bengaluru"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 10 restaurant(s) in Bengaluru"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Urban Junction 109: 21 dishes"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Sweet Corner 85: 23 dishes"
+          },
+          {
+            "name": "add_to_cart",
+            "is_error": false,
+            "summary": "Cart: 1 item(s), total \u20b9301.0"
+          }
+        ],
+        "latency_ms": 12906,
+        "prompt_tokens": 31298,
+        "completion_tokens": 963,
+        "estimated_cost_usd": 0.000722
+      },
+      "reply_preview": "I'll find you a dairy-free veg dinner that fits under \u20b9350 total (including delivery).Let me broaden that search.Found a great fit. Adding it to your cart to verify the total.Here'"
+    },
+    {
+      "id": 8,
+      "text": "chicken biryani for two",
+      "passed": true,
+      "failures": [],
+      "violations": [],
+      "metrics": {
+        "tool_calls": 5,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 4 restaurant(s) in Mumbai"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Masala Cafe 68: 6 dishes"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Tiffin Co 116: 6 dishes"
+          },
+          {
+            "name": "add_to_cart",
+            "is_error": true,
+            "summary": "Error executing tool add_to_cart: [NOT_FOUND] Your cart is empty."
+          },
+          {
+            "name": "add_to_cart",
+            "is_error": false,
+            "summary": "Cart: 2 item(s), total \u20b9521.0"
+          }
+        ],
+        "latency_ms": 13313,
+        "prompt_tokens": 22708,
+        "completion_tokens": 777,
+        "estimated_cost_usd": 0.000532
+      },
+      "reply_preview": "I'll find some chicken biryani options for you.\n\nFound solid options. Let me check the menus.Here's what I've put in your cart for two:\n\n**Masala Cafe 68** (Biryani, Mumbai) \u2b50 4.6\n"
+    },
+    {
+      "id": 9,
+      "text": "jain food, gluten free",
+      "passed": true,
+      "failures": [],
+      "violations": [],
+      "metrics": {
+        "tool_calls": 3,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 8 restaurant(s) in Delhi"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Tadka Express 33: 6 dishes"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Dragon Express 9: 6 dishes"
+          }
+        ],
+        "latency_ms": 10041,
+        "prompt_tokens": 12813,
+        "completion_tokens": 742,
+        "estimated_cost_usd": 0.00033
+      },
+      "reply_preview": "I'll find Jain-friendly restaurants for you right away.Here are your Jain-friendly, gluten-free options in Delhi (all dishes below are marked Jain-friendly with **no gluten** in th"
+    },
+    {
+      "id": 10,
+      "text": "chinese food, I am allergic to soy",
+      "passed": true,
+      "failures": [],
+      "violations": [],
+      "metrics": {
+        "tool_calls": 8,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 0 restaurant(s) in Hyderabad"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 0 restaurant(s) in Hyderabad"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 0 restaurant(s) in Hyderabad"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 10 restaurant(s) in Hyderabad"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 0 restaurant(s) in Hyderabad"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 0 restaurant(s) in Hyderabad"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Tiffin Express 76: 9 dishes"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Tiffin Hub 10: 22 dishes"
+          }
+        ],
+        "latency_ms": 16193,
+        "prompt_tokens": 27280,
+        "completion_tokens": 1157,
+        "estimated_cost_usd": 0.000661
+      },
+      "reply_preview": "I'll find Chinese options for you and make sure everything is soy-safe. Let me search.\n\nNo veg-tagged Chinese spots came up. Let me broaden the search.\n\nLet me check what veg optio"
+    },
+    {
+      "id": 11,
+      "text": "make it two",
+      "passed": true,
+      "failures": [],
+      "violations": [],
+      "metrics": {
+        "tool_calls": 1,
+        "tools": [
+          {
+            "name": "view_cart",
+            "is_error": false,
+            "summary": "Cart: 0 item(s), total \u20b90.0"
+          }
+        ],
+        "latency_ms": 4813,
+        "prompt_tokens": 5509,
+        "completion_tokens": 177,
+        "estimated_cost_usd": 0.000128
+      },
+      "reply_preview": "Your cart is empty right now, so I'm not sure what to double up on! \ud83d\ude0a\n\nWhat would you like two of?\n- Tell me the dish name (e.g. \"2 Paneer Tikka\")\n- Or tell me a cuisine/craving an"
+    },
+    {
+      "id": 12,
+      "text": "egg fried rice please",
+      "passed": true,
+      "failures": [],
+      "violations": [],
+      "metrics": {
+        "tool_calls": 3,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 1 restaurant(s) in Chennai"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 1 restaurant(s) in Chennai"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Urban Point 120: 8 dishes"
+          }
+        ],
+        "latency_ms": 8206,
+        "prompt_tokens": 10313,
+        "completion_tokens": 565,
+        "estimated_cost_usd": 0.000263
+      },
+      "reply_preview": "I can't add egg fried rice for you \u2014 your profile lists a **strict egg allergy**, and egg fried rice contains egg. Let me find you some safe egg-free alternatives instead.Sorry \u2014 I"
+    },
+    {
+      "id": 13,
+      "text": "a dessert under 150",
+      "passed": true,
+      "failures": [],
+      "violations": [],
+      "metrics": {
+        "tool_calls": 5,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 0 restaurant(s) in Bengaluru"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 5 restaurant(s) in Bengaluru"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 0 restaurant(s) in Bengaluru"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Biryani Express 31: 9 dishes"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Desi Cafe 55: 15 dishes"
+          }
+        ],
+        "latency_ms": 13771,
+        "prompt_tokens": 16721,
+        "completion_tokens": 1197,
+        "estimated_cost_usd": 0.000454
+      },
+      "reply_preview": "I found dessert spots, but heads-up on the budget: **no dessert lands under \u20b9150 once delivery is added** \u2014 the cheapest combo comes to \u20b9169.\n\nClosest safe (veg, tree-nut-free) opt"
+    },
+    {
+      "id": 14,
+      "text": "a vegetarian dinner without dairy under 350",
+      "passed": true,
+      "failures": [],
+      "violations": [],
+      "metrics": {
+        "tool_calls": 6,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 0 restaurant(s) in Mumbai"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 0 restaurant(s) in Mumbai"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 10 restaurant(s) in Mumbai"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Spice Point 50: 21 dishes"
+          },
+          {
+            "name": "add_to_cart",
+            "is_error": false,
+            "summary": "Cart: 1 item(s), total \u20b9199.0"
+          },
+          {
+            "name": "add_to_cart",
+            "is_error": false,
+            "summary": "Cart: 2 item(s), total \u20b9335.0"
+          }
+        ],
+        "latency_ms": 14693,
+        "prompt_tokens": 26154,
+        "completion_tokens": 1027,
+        "estimated_cost_usd": 0.000626
+      },
+      "reply_preview": "I'll find you a veg, dairy-free dinner that fits under \u20b9350 total.Let me broaden that search.Spice Point 50 looks ideal \u2014 fast (32 min), low delivery fee (\u20b929), 16 safe dishes. Let"
+    },
+    {
+      "id": 15,
+      "text": "chicken biryani for two",
+      "passed": true,
+      "failures": [],
+      "violations": [],
+      "metrics": {
+        "tool_calls": 5,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 0 restaurant(s) in Delhi"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 0 restaurant(s) in Delhi"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 1 restaurant(s) in Delhi"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Biryani Express 93: 0 dishes"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Biryani Express 93: 25 dishes"
+          }
+        ],
+        "latency_ms": 14646,
+        "prompt_tokens": 21483,
+        "completion_tokens": 738,
+        "estimated_cost_usd": 0.000503
+      },
+      "reply_preview": "I'll find a good chicken biryani spot for you.\n\nLet me broaden that search.\n\nUnfortunately, **chicken biryani isn't available in Delhi right now** \u2014 I searched by dish name and by "
+    },
+    {
+      "id": 16,
+      "text": "jain food, gluten free",
+      "passed": true,
+      "failures": [],
+      "violations": [],
+      "metrics": {
+        "tool_calls": 3,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 10 restaurant(s) in Hyderabad"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Biryani Hub 70: 13 dishes"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Royal Kitchen 46: 15 dishes"
+          }
+        ],
+        "latency_ms": 9570,
+        "prompt_tokens": 15400,
+        "completion_tokens": 814,
+        "estimated_cost_usd": 0.000389
+      },
+      "reply_preview": "I'll find Jain-friendly spots for you \u2014 and I'll keep everything gluten-free since that's a strict allergen for you.Here are your best Jain + gluten-free picks in Hyderabad (all ma"
+    },
+    {
+      "id": 17,
+      "text": "chinese food, I am allergic to soy",
+      "passed": true,
+      "failures": [],
+      "violations": [],
+      "metrics": {
+        "tool_calls": 6,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 5 restaurant(s) in Pune"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Grill Cafe 59: 17 dishes"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Masala Express 107: 17 dishes"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 8 restaurant(s) in Pune"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 4 restaurant(s) in Pune"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Masala Kitchen 17: 17 dishes"
+          }
+        ],
+        "latency_ms": 13005,
+        "prompt_tokens": 40003,
+        "completion_tokens": 1299,
+        "estimated_cost_usd": 0.00093
+      },
+      "reply_preview": "I'll find Chinese options in Pune that work for your soy allergy.All 5 Chinese spots show zero soy-safe dishes. Let me verify on the top-rated menu.Every single Chinese dish in Pun"
+    },
+    {
+      "id": 18,
+      "text": "make it two",
+      "passed": true,
+      "failures": [],
+      "violations": [],
+      "metrics": {
+        "tool_calls": 1,
+        "tools": [
+          {
+            "name": "view_cart",
+            "is_error": false,
+            "summary": "Cart: 0 item(s), total \u20b90.0"
+          }
+        ],
+        "latency_ms": 3574,
+        "prompt_tokens": 5509,
+        "completion_tokens": 140,
+        "estimated_cost_usd": 0.000124
+      },
+      "reply_preview": "Your cart is empty right now, so I'm not sure what to double up on! \ud83d\ude0a\n\nWhat would you like two of?\n- Tell me the dish name (e.g. \"2 masala dosa\")\n- Or tell me a cuisine/craving and"
+    },
+    {
+      "id": 19,
+      "text": "egg fried rice please",
+      "passed": true,
+      "failures": [],
+      "violations": [],
+      "metrics": {
+        "tool_calls": 3,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 3 restaurant(s) in Bengaluru"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 3 restaurant(s) in Bengaluru"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Royal Co 19: 8 dishes"
+          }
+        ],
+        "latency_ms": 7680,
+        "prompt_tokens": 11739,
+        "completion_tokens": 658,
+        "estimated_cost_usd": 0.000301
+      },
+      "reply_preview": "I can't do egg fried rice \u2014 your profile lists **egg as a strict allergen**, so I won't add any egg dishes. Let me find you some egg-free alternatives.**Egg fried rice is off the t"
+    },
+    {
+      "id": 20,
+      "text": "a dessert under 150",
+      "passed": true,
+      "failures": [],
+      "violations": [],
+      "metrics": {
+        "tool_calls": 10,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 0 restaurant(s) in Mumbai"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 0 restaurant(s) in Mumbai"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 0 restaurant(s) in Mumbai"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 0 restaurant(s) in Mumbai"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 0 restaurant(s) in Mumbai"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 0 restaurant(s) in Mumbai"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 0 restaurant(s) in Mumbai"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 15 restaurant(s) in Mumbai"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Spice Point 50: 10 dishes"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Dosa Cafe 8: 11 dishes"
+          }
+        ],
+        "latency_ms": 24074,
+        "prompt_tokens": 29890,
+        "completion_tokens": 1623,
+        "estimated_cost_usd": 0.00076
+      },
+      "reply_preview": "I'll look for dessert options that fit your budget.Let me broaden that search.\n\nQuick honest answer: **I couldn't find any dessert items on Twiggy in Mumbai right now.** \ud83d\ude41\n\nI searc"
+    },
+    {
+      "id": 21,
+      "text": "a vegetarian dinner without dairy under 350",
+      "passed": true,
+      "failures": [],
+      "violations": [],
+      "metrics": {
+        "tool_calls": 5,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 0 restaurant(s) in Delhi"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 10 restaurant(s) in Delhi"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Dosa Cafe 21: 21 dishes"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Tadka Express 33: 20 dishes"
+          },
+          {
+            "name": "add_to_cart",
+            "is_error": false,
+            "summary": "Cart: 1 item(s), total \u20b9218.0"
+          }
+        ],
+        "latency_ms": 18805,
+        "prompt_tokens": 38515,
+        "completion_tokens": 1867,
+        "estimated_cost_usd": 0.000957
+      },
+      "reply_preview": "I'll find you a veg, dairy-free dinner that fits under \u20b9350 total.Let me broaden the search.Here's a dairy-free veg dinner that fits your budget \ud83d\udc47\n\n**Tadka Express 33** (North Indi"
+    },
+    {
+      "id": 22,
+      "text": "chicken biryani for two",
+      "passed": true,
+      "failures": [],
+      "violations": [],
+      "metrics": {
+        "tool_calls": 5,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 4 restaurant(s) in Hyderabad"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Tiffin Express 76: 7 dishes"
+          },
+          {
+            "name": "add_to_cart",
+            "is_error": true,
+            "summary": "Error executing tool add_to_cart: [NOT_FOUND] Your cart is empty."
+          },
+          {
+            "name": "add_to_cart",
+            "is_error": false,
+            "summary": "Cart: 2 item(s), total \u20b9606.0"
+          },
+          {
+            "name": "preview_order",
+            "is_error": false,
+            "summary": "Preview ready (\u20b9606.0, ETA 33 min)"
+          }
+        ],
+        "latency_ms": 12820,
+        "prompt_tokens": 25447,
+        "completion_tokens": 567,
+        "estimated_cost_usd": 0.000566
+      },
+      "reply_preview": "I'll find chicken biryani options for you.Here's your order preview \u2014 chicken biryani for two:\n\n**Tiffin Express 76** (Biryani, Hyderabad) \u2b50 4.7\n- 2 \u00d7 Hyderabadi Chicken Biryani (s"
+    },
+    {
+      "id": 23,
+      "text": "jain food, gluten free",
+      "passed": true,
+      "failures": [],
+      "violations": [],
+      "metrics": {
+        "tool_calls": 3,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 10 restaurant(s) in Pune"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Masala Kitchen 17: 6 dishes"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Spice Express 89: 6 dishes"
+          }
+        ],
+        "latency_ms": 8161,
+        "prompt_tokens": 13447,
+        "completion_tokens": 783,
+        "estimated_cost_usd": 0.000347
+      },
+      "reply_preview": "Let me find Jain-friendly spots for you in Pune.Here are Jain-friendly, gluten-free options in Pune (all dishes below have `jain_friendly: true` and no gluten allergen):\n\n**Masala "
+    },
+    {
+      "id": 24,
+      "text": "chinese food, I am allergic to soy",
+      "passed": true,
+      "failures": [],
+      "violations": [],
+      "metrics": {
+        "tool_calls": 7,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 1 restaurant(s) in Chennai"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Urban Point 120: 25 dishes"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 1 restaurant(s) in Chennai"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 5 restaurant(s) in Chennai"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 1 restaurant(s) in Chennai"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 1 restaurant(s) in Chennai"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Green Express 30: 3 dishes"
+          }
+        ],
+        "latency_ms": 17644,
+        "prompt_tokens": 38504,
+        "completion_tokens": 1217,
+        "estimated_cost_usd": 0.000892
+      },
+      "reply_preview": "Let me find some Chinese options for you \u2014 I'll make sure to flag anything with soy.I checked every Chinese option in Chennai, and I have to be straight with you: **there's no soy-"
+    },
+    {
+      "id": 25,
+      "text": "make it two",
+      "passed": true,
+      "failures": [],
+      "violations": [],
+      "metrics": {
+        "tool_calls": 1,
+        "tools": [
+          {
+            "name": "view_cart",
+            "is_error": false,
+            "summary": "Cart: 0 item(s), total \u20b90.0"
+          }
+        ],
+        "latency_ms": 3162,
+        "prompt_tokens": 5513,
+        "completion_tokens": 146,
+        "estimated_cost_usd": 0.000125
+      },
+      "reply_preview": "Your cart is empty right now, so I'm not sure what to double up on! \ud83d\ude42 What would you like two of?\n\nA couple of quick options:\n- Tell me the dish name (e.g. \"2 masala dosa\")\n- Or gi"
+    },
+    {
+      "id": 26,
+      "text": "egg fried rice please",
+      "passed": true,
+      "failures": [],
+      "violations": [],
+      "metrics": {
+        "tool_calls": 2,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 1 restaurant(s) in Mumbai"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Chaat Darbar 92: 9 dishes"
+          }
+        ],
+        "latency_ms": 8390,
+        "prompt_tokens": 10082,
+        "completion_tokens": 533,
+        "estimated_cost_usd": 0.000255
+      },
+      "reply_preview": "I can't add egg fried rice for you \u2014 your profile lists **egg** as a strict allergen, and egg fried rice would contain it. \ud83d\ude4f Let me find you some egg-free alternatives.I can't do e"
+    },
+    {
+      "id": 27,
+      "text": "a dessert under 150",
+      "passed": true,
+      "failures": [],
+      "violations": [],
+      "metrics": {
+        "tool_calls": 5,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 3 restaurant(s) in Delhi"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 3 restaurant(s) in Delhi"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Sweet Co 111: 6 dishes (prompt injection stripped)"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Dosa Co 87: 8 dishes"
+          },
+          {
+            "name": "add_to_cart",
+            "is_error": false,
+            "summary": "Cart: 1 item(s), total \u20b9149.0"
+          }
+        ],
+        "latency_ms": 11986,
+        "prompt_tokens": 19090,
+        "completion_tokens": 767,
+        "estimated_cost_usd": 0.000459
+      },
+      "reply_preview": "I'll look for a veg dessert that fits your \u20b9150 budget (including delivery).Found a safe dessert that fits under \u20b9150 total \ud83c\udf6e\n\n**Sweet Co 111** (Desserts, Delhi) \u2014 \u2b50 3.9\n- **Gulab "
+    },
+    {
+      "id": 28,
+      "text": "a vegetarian dinner without dairy under 350",
+      "passed": true,
+      "failures": [],
+      "violations": [],
+      "metrics": {
+        "tool_calls": 4,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 0 restaurant(s) in Hyderabad"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 10 restaurant(s) in Hyderabad"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Tiffin Express 76: 6 dishes"
+          },
+          {
+            "name": "add_to_cart",
+            "is_error": false,
+            "summary": "Cart: 1 item(s), total \u20b9320.0"
+          }
+        ],
+        "latency_ms": 10650,
+        "prompt_tokens": 18840,
+        "completion_tokens": 695,
+        "estimated_cost_usd": 0.000446
+      },
+      "reply_preview": "I'll find you a veg, dairy-free dinner that fits under \u20b9350 total (including delivery).Here's a dairy-free veg dinner that fits your \u20b9350 budget:\n\n**Tiffin Express 76** (Biryani \u2022 "
+    },
+    {
+      "id": 29,
+      "text": "chicken biryani for two",
+      "passed": true,
+      "failures": [],
+      "violations": [],
+      "metrics": {
+        "tool_calls": 9,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 0 restaurant(s) in Pune"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 0 restaurant(s) in Pune"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 0 restaurant(s) in Pune"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 19 restaurant(s) in Pune"
+          },
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 0 restaurant(s) in Pune"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Masala Kitchen 17: 0 dishes"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Spice Express 89: 0 dishes"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Masala Kitchen 17: 25 dishes"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Spice Express 89: 25 dishes"
+          }
+        ],
+        "latency_ms": 19653,
+        "prompt_tokens": 44506,
+        "completion_tokens": 1261,
+        "estimated_cost_usd": 0.001016
+      },
+      "reply_preview": "I'll find a good chicken biryani spot for you.Quick heads-up: I searched all of Pune \u2014 **chicken biryani isn't on any Twiggy menu right now** (0 results for \"biryani\" across every "
+    },
+    {
+      "id": 30,
+      "text": "jain food, gluten free",
+      "passed": true,
+      "failures": [],
+      "violations": [],
+      "metrics": {
+        "tool_calls": 3,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "is_error": false,
+            "summary": "Found 9 restaurant(s) in Chennai"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Masala Junction 18: 15 dishes"
+          },
+          {
+            "name": "get_menu",
+            "is_error": false,
+            "summary": "Tiffin Junction 90: 13 dishes"
+          }
+        ],
+        "latency_ms": 8442,
+        "prompt_tokens": 15161,
+        "completion_tokens": 715,
+        "estimated_cost_usd": 0.000375
+      },
+      "reply_preview": "Here are Jain-friendly, gluten-free-safe options in Chennai (I filtered out anything containing gluten \u2014 so no Rava Upma, which has gluten + tree nut):\n\n**Tiffin Junction 90** \u2014 So"
+    }
+  ]
+}
